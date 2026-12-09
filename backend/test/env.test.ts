@@ -7,6 +7,10 @@ describe("loadEnv", () => {
       loadEnv({
         DATABASE_URL: "postgresql://localhost/mainrely",
         BETTER_AUTH_SECRET: "development-only-change-this-secret-now",
+        GITHUB_APP_ID: "12345",
+        GITHUB_APP_SLUG: "mainrely",
+        GITHUB_APP_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY----- test key",
+        GITHUB_APP_WEBHOOK_SECRET: "development-webhook-secret-at-least-32",
       }),
     ).toEqual({
       NODE_ENV: "development",
@@ -14,6 +18,11 @@ describe("loadEnv", () => {
       DATABASE_URL: "postgresql://localhost/mainrely",
       BETTER_AUTH_SECRET: "development-only-change-this-secret-now",
       BETTER_AUTH_URL: "http://localhost:3000",
+      FRONTEND_URL: "http://localhost:5173",
+      GITHUB_APP_ID: 12345,
+      GITHUB_APP_SLUG: "mainrely",
+      GITHUB_APP_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY----- test key",
+      GITHUB_APP_WEBHOOK_SECRET: "development-webhook-secret-at-least-32",
     });
   });
 

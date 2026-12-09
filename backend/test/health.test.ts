@@ -7,6 +7,11 @@ const app = createApp(
   loadEnv({
     DATABASE_URL: "postgresql://localhost/mainrely",
     BETTER_AUTH_SECRET: "development-only-change-this-secret-now",
+    FRONTEND_URL: "http://localhost:5173",
+    GITHUB_APP_ID: "12345",
+    GITHUB_APP_SLUG: "mainrely",
+    GITHUB_APP_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY----- test key",
+    GITHUB_APP_WEBHOOK_SECRET: "development-webhook-secret-at-least-32",
   }),
 );
 

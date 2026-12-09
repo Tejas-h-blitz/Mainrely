@@ -70,8 +70,9 @@ model Installation {
   id        String       @id @default(cuid())
   githubId  Int          @unique
   accountId String
-  ownerId   String
-  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  accountLogin String?
+  ownerId   String?
+  owner     User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   repositories Repository[]
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
