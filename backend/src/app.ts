@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import type { NextFunction, Request, Response } from "express";
 import { toNodeHandler } from "better-auth/node";
 import type { AppEnv } from "./env.js";
@@ -15,6 +16,7 @@ import { InProcessSyncService } from "./modules/sync/syncService.js";
 import type { SyncService } from "./modules/sync/syncService.js";
 import { registerRepositoryRoutes } from "./modules/repos/routes.js";
 import { registerComponentRoutes } from "./modules/components/routes.js";
+import { registerRiskRoutes } from "./modules/risk/routes.js";
 
 type AppDependencies = {
   database?: PrismaClient;
@@ -32,6 +34,13 @@ export function createApp(env: AppEnv, dependencies: AppDependencies = {}) {
     dependencies.syncService ??
     new InProcessSyncService(database, githubApp, logger);
 
+  app.use(
+    cors({
+      origin: (origin, callback) => callback(null, origin === env.FRONTEND_URL),
+      credentials: true,
+    }),
+  );
+
   app.get("/api/health", (_request: Request, response: Response) => {
     response.json({ status: "ok" });
   });
@@ -45,10 +54,11 @@ export function createApp(env: AppEnv, dependencies: AppDependencies = {}) {
     appSlug: env.GITHUB_APP_SLUG,
     frontendUrl: env.FRONTEND_URL,
   });
+  app.all("/api/auth/*splat", toNodeHandler(auth));
   app.use(express.json({ limit: "1mb" }));
   registerRepositoryRoutes({ app, auth, database, syncService });
   registerComponentRoutes({ app, auth, database });
-  app.all("/api/auth/*splat", toNodeHandler(auth));
+  registerRiskRoutes({ app, auth, database });
 
   app.use((_request: Request, _response: Response, next: NextFunction) => {
     next(new ApiError(404, "NOT_FOUND", "Route not found"));

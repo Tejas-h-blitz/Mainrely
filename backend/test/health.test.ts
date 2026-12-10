@@ -22,4 +22,19 @@ describe("GET /api/health", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok" });
   });
+
+  it("allows credentialed requests only from the configured frontend", async () => {
+    const allowed = await request(app)
+      .get("/api/health")
+      .set("Origin", "http://localhost:5173");
+    const disallowed = await request(app)
+      .get("/api/health")
+      .set("Origin", "https://untrusted.example");
+
+    expect(allowed.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173",
+    );
+    expect(allowed.headers["access-control-allow-credentials"]).toBe("true");
+    expect(disallowed.headers["access-control-allow-origin"]).toBeUndefined();
+  });
 });

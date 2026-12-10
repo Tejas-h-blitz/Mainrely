@@ -14,12 +14,14 @@
     "@octokit/rest": "^22.0.1",
     "@prisma/client": "6.12.0",
     "better-auth": "^1.7.30",
+    "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "pino": "^9.9.4",
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "prisma": "6.12.0"
   }
