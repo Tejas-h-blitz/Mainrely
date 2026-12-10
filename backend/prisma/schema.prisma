@@ -7,14 +7,26 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum SyncStatus {
+  idle
+  running
+  failed
+  done
+}
+
+enum ComponentSource {
+  auto
+  manual
+}
+
 model User {
-  id            String        @id
+  id            String         @id
   name          String
-  email         String        @unique
-  emailVerified Boolean       @default(false)
+  email         String         @unique
+  emailVerified Boolean        @default(false)
   image         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   sessions      Session[]
   accounts      Account[]
   installations Installation[]
@@ -67,32 +79,111 @@ model Verification {
 }
 
 model Installation {
-  id        String       @id @default(cuid())
-  githubId  Int          @unique
-  accountId String
+  id           String       @id @default(cuid())
+  githubId     Int          @unique
+  accountId    String
   accountLogin String?
-  ownerId   String?
-  owner     User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId      String?
+  owner        User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   repositories Repository[]
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   @@index([ownerId])
 }
 
 model Repository {
-  id             String   @id @default(cuid())
-  githubId       Int      @unique
+  id             String        @id @default(cuid())
+  githubId       Int           @unique
   name           String
-  fullName       String   @unique
-  private        Boolean  @default(false)
+  fullName       String        @unique
+  private        Boolean       @default(false)
+  description    String?
+  defaultBranch  String?
   ownerId        String
-  owner          User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner          User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   installationId String
-  installation   Installation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  installation   Installation  @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  syncStatus     SyncStatus    @default(idle)
+  syncStartedAt  DateTime?
+  lastSyncedAt   DateTime?
+  syncError      String?
+  syncRuns       SyncRun[]
+  contributors   Contributor[]
+  commits        Commit[]
+  components     Component[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   @@index([ownerId])
   @@index([installationId])
+}
+
+model SyncRun {
+  id           String     @id @default(cuid())
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  status       SyncStatus @default(running)
+  startedAt    DateTime   @default(now())
+  finishedAt   DateTime?
+  errorMessage String?
+  commitCount  Int        @default(0)
+  fileCount    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  @@index([repositoryId, startedAt])
+}
+
+model Contributor {
+  id           String     @id @default(cuid())
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  login        String
+  commits      Commit[]
+
+  @@unique([repositoryId, login])
+  @@index([repositoryId])
+}
+
+model Commit {
+  id            String       @id @default(cuid())
+  repositoryId  String
+  repository    Repository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  contributorId String?
+  contributor   Contributor? @relation(fields: [contributorId], references: [id], onDelete: SetNull)
+  sha           String
+  authorLogin   String?
+  committedAt   DateTime
+  files         CommitFile[]
+
+  @@unique([repositoryId, sha])
+  @@index([repositoryId, committedAt])
+}
+
+model CommitFile {
+  id        String @id @default(cuid())
+  commitId  String
+  commit    Commit @relation(fields: [commitId], references: [id], onDelete: Cascade)
+  path      String
+  additions Int    @default(0)
+  deletions Int    @default(0)
+
+  @@index([commitId])
+  @@index([path])
+}
+
+model Component {
+  id           String          @id @default(cuid())
+  repositoryId String
+  repository   Repository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  name         String
+  paths        String[]
+  source       ComponentSource @default(auto)
+  excluded     Boolean         @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([repositoryId, name])
+  @@index([repositoryId])
 }

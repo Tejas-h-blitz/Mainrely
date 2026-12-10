@@ -8,6 +8,6 @@ const logger = pino({
   level: env.NODE_ENV === "development" ? "debug" : "info",
 });
 
-createApp(env).listen(env.PORT, () => {
+createApp(env, { logger }).listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "Mainrely API listening");
 });

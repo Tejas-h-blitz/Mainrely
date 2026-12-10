@@ -16,3 +16,14 @@ export async function requireOwnedRepository(
 
   return repository;
 }
+
+export async function listOwnedRepositories(
+  prisma: Pick<PrismaClient, "repository">,
+  ownerId: string,
+) {
+  return prisma.repository.findMany({
+    where: { ownerId },
+    include: { installation: { select: { accountLogin: true } } },
+    orderBy: { name: "asc" },
+  });
+}
